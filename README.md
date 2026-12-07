@@ -6,16 +6,31 @@ then a request for the project status, not an empty box.
 
 ## Install
 
+The quick install uses the standard prompt and needs no config:
+
 ```sh
 opencode plugin add github:MikkelAlnor/opencode-session-start
 ```
 
-Run it once. `opencode plugin add` writes the entry to your global
+`opencode plugin add` writes the entry to your global
 `~/.config/opencode/opencode.jsonc` and caches the package under
 `~/.cache/opencode/npm/`. There is no build step and no `npm install` step.
 `@opencode/plugin` is resolved by OpenCode at runtime.
 
 Open a TUI afterwards. The plugin runs at TUI start, not at server start.
+
+### Choose the prompt
+
+The plugin ships two prompts:
+
+| Directory | Prompt | What it sends |
+| --- | --- | --- |
+| `/work` | `src/session-start.txt` | Lists the projects and asks which one to work on. |
+| Other | `src/session-start.generic.txt` | Reads `AGENTS.md` and the status file. |
+
+To use your own prompt, follow [INSTALL.md](INSTALL.md). Your agent asks one
+question: standard prompt, or paste your own. It then writes the answer to the
+plugin config.
 
 ## What it does
 
