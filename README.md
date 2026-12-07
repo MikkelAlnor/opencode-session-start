@@ -7,7 +7,7 @@ then a request for the project status, not an empty box.
 ## Install
 
 ```sh
-opencode plugin add github:<user>/opencode-session-start
+opencode plugin add github:MikkelAlnor/opencode-session-start
 ```
 
 Run it once. `opencode plugin add` writes the entry to your global
@@ -41,7 +41,7 @@ Add options to the plugin entry in `opencode.jsonc`:
 {
   "plugins": [
     {
-      "package": "github:<user>/opencode-session-start",
+      "package": "github:MikkelAlnor/opencode-session-start",
       "options": {
         "promptFile": "~/prompts/session-start.txt",
         "skills": ["my-skill"]
@@ -63,12 +63,12 @@ it. Do not edit the file in the cache; an update overwrites it.
 
 The plugin opens a session every time a TUI starts in a directory. It does not
 ask first. To turn it off, remove the plugin entry or run
-`opencode plugin remove github:<user>/opencode-session-start`.
+`opencode plugin remove github:MikkelAlnor/opencode-session-start`.
 
 ## Uninstall
 
 ```sh
-opencode plugin remove github:<user>/opencode-session-start
+opencode plugin remove github:MikkelAlnor/opencode-session-start
 ```
 
 ## License
