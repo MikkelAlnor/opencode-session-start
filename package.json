@@ -1,6 +1,6 @@
 {
   "name": "opencode-session-start",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Send a starting prompt when the OpenCode TUI opens, so a session begins with the project status instead of a blank input.",
   "type": "module",
   "exports": {

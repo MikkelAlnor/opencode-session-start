@@ -17,8 +17,6 @@ const CONTINUE_FLAGS = new Set(["-c", "--continue", "-s", "--session", "--prompt
 type Options = {
   /** Path to a prompt file. Absolute, or `~/` for the home directory. */
   promptFile?: string
-  /** Skill ids to attach. Default: ["asd-ste100"]. Missing skills are skipped. */
-  skills?: string[]
 }
 
 export default Plugin.define({
@@ -42,7 +40,6 @@ export default Plugin.define({
     try {
       const text = readPrompt(location.directory, options)
       if (!text) return
-      const skills = await pickSkills(ctx, location, options)
       const session = await ctx.client.session.create({
         location: { directory: location.directory },
       })
@@ -53,7 +50,6 @@ export default Plugin.define({
       await ctx.client.session.prompt({
         sessionID: session.id,
         text,
-        ...(skills.length > 0 ? { skills: skills.map((id) => ({ id: id as never })) } : {}),
       })
     } catch (error) {
       console.error("session-start: failed to send the session-start prompt", error)
@@ -72,25 +68,4 @@ function readPrompt(directory: string, options: Options): string {
 
 function expandHome(path: string): string {
   return path.startsWith("~/") ? join(homedir(), path.slice(2)) : path
-}
-
-type Context = Parameters<Parameters<typeof Plugin.define>[0]["setup"]>[0]
-
-// A skill id that is not installed makes the prompt request fail, so keep only
-// the ids this location knows about.
-async function pickSkills(
-  ctx: Context,
-  location: Context["location"],
-  options: Options,
-): Promise<string[]> {
-  const wanted = options.skills ?? ["asd-ste100"]
-  try {
-    await ctx.data.location.skill.sync(location)
-    const installed = new Set<string>(
-      (ctx.data.location.skill.list(location) ?? []).map((skill: any) => skill.id ?? skill.name),
-    )
-    return wanted.filter((id) => installed.has(id))
-  } catch {
-    return []
-  }
 }

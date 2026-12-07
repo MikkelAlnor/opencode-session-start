@@ -43,8 +43,7 @@ Add options to the plugin entry in `opencode.jsonc`:
     {
       "package": "github:MikkelAlnor/opencode-session-start",
       "options": {
-        "promptFile": "~/prompts/session-start.txt",
-        "skills": ["my-skill"]
+        "promptFile": "~/prompts/session-start.txt"
       }
     }
   ]
@@ -54,7 +53,6 @@ Add options to the plugin entry in `opencode.jsonc`:
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `promptFile` | string | none | Prompt file to send. Absolute, or `~/` for the home directory. Replaces the bundled prompts. |
-| `skills` | string[] | `["asd-ste100"]` | Skills to attach to the prompt. A skill that is not installed is skipped. |
 
 The bundled prompt is read at TUI start. Edit a copy and point `promptFile` at
 it. Do not edit the file in the cache; an update overwrites it.
