@@ -1,0 +1,24 @@
+{
+  "name": "opencode-session-start",
+  "version": "0.1.0",
+  "description": "Send a starting prompt when the OpenCode TUI opens, so a session begins with the project status instead of a blank input.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tui": "./src/tui.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "tui"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  }
+}
