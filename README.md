@@ -19,19 +19,40 @@ Open a TUI afterwards. The plugin runs at TUI start, not at server start.
 
 ## What it does
 
-1. Skips when the TUI continues an existing session (`-c`, `-s`, `--prompt`).
-2. Skips when the current route is already a session.
-3. Creates a session in the current directory.
-4. Sends the prompt.
-5. Stays quiet for the rest of the TUI process, including after a plugin reload.
+When the terminal UI opens, the plugin starts a session for you. It sends one
+prompt, then it stops. It does not run again in the same TUI process.
 
-It reads files and calls the OpenCode client. It writes nothing outside the
-OpenCode cache, and it adds no model, tool, or permission.
+### Step by step
 
-The `/work` prompt in `src/session-start.txt` is a personal default. In any
-other directory the plugin sends the generic prompt in
-`src/session-start.generic.txt`, which reads `AGENTS.md` and any status file it
-finds. A clean install works with no config.
+1. **It checks the command line.** If you start the TUI with `-c`,
+   `--continue`, `-s`, `--session`, or `--prompt`, you already chose a
+   session. The plugin does nothing.
+2. **It checks the route.** If the TUI opens on a session, the plugin does
+   nothing.
+3. **It picks the prompt.** It reads the prompt file that fits the current
+   directory. See the next section.
+4. **It creates a session** in the current directory.
+5. **It opens the session** in the TUI and sends the prompt.
+6. **It stays quiet.** A plugin reload does not send the prompt again.
+
+If a step fails, the plugin writes the error to the console. It leaves the TUI
+as it was.
+
+### Which prompt it sends
+
+- **In the `/work` directory:** the personal prompt in
+  `src/session-start.txt`. It lists the projects in
+  `/work/opencode/StatusInfo/`, asks which project to work on, then reports
+  the project status.
+- **In any other directory:** the generic prompt in
+  `src/session-start.generic.txt`. It reads `AGENTS.md` and any status file
+  that it finds.
+- **With the `promptFile` option:** your own file. It replaces both bundled
+  prompts.
+
+The plugin reads files and calls the OpenCode client. It writes nothing
+outside the OpenCode cache. It adds no model, tool, or permission. A clean
+install works with no config.
 
 ## Configure
 
