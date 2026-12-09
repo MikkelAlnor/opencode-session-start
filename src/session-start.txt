@@ -1,1 +1,7 @@
-Session start: find the work status. Look for /work/opencode/StatusInfo. If it exists, list its project folders and ask which project I want to work on. If it does not exist, list the project folders directly under /work and ask which one I want to work on. Ignore opencode, R, codex, projects, and folders that start with a dot. Use the question tool when available. Then read that project's status file if one exists, for example StatusInfo/<project>/status_<project>.md or docs/status*.md. Read the top ~12 lines and the Next section only. Do not read the whole Done history. Report the most recent Done item and the Next steps in Simplified Technical English: short sentences, one idea per sentence, active voice, simple common words. If the project has .qmd files in docs/, ask which one I want to work on and wait. Do nothing else until I have chosen.
+Session start. Do this first:
+1. List /work/opencode/StatusInfo/*/ (if it is missing, list /work/*/).
+2. Ask which project I want, with the question tool.
+3. Read only the first 12 lines and the Next section of the status file (StatusInfo/<project>/status_<project>.md or docs/status*.md). Do not read Done.
+4. Tell me the last Done item and the Next steps. Use short sentences, active voice, and simple words.
+5. If docs/ has .qmd files, ask which one.
+6. Wait. Do no other work until I choose.

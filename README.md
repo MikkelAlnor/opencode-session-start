@@ -1,123 +1,106 @@
 # opencode-session-start
 
-An OpenCode V2 TUI plugin. It fills the empty input box when a session
-starts.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![OpenCode V2](https://img.shields.io/badge/opencode-v2-000000.svg)](https://opencode.ai)
+[![No build step](https://img.shields.io/badge/build-none-brightgreen.svg)](#development)
+[![Tests](https://img.shields.io/badge/tests-node%20test-brightgreen.svg)](#development)
 
-When the terminal UI opens, the plugin creates one session and sends one
-prompt. The prompt asks for the project status. You then continue where you
-stopped, not from a blank screen.
+**No more blank screen.** This OpenCode TUI plugin sends one prompt when the
+TUI opens. The session starts with your project status, not with an empty
+input box.
 
-## Install
+```
+┌─ opencode ─────────────────────────────────────────────┐
+│ Session start. Do this first:                          │
+│ 1. List /work/opencode/StatusInfo/*/                   │
+│ 2. Ask which project I want, with the question tool.   │
+│ …                                                      │
+│ 6. Wait. Do no other work until I choose.              │
+└────────────────────────────────────────────────────────┘
+```
 
-### On UCloud
+## Quick start
 
-The plugin is a folder in your persistent `/work/opencode` tree. `setup.sh`
-copies that tree into `~/.config/opencode` at the start of every job. OpenCode
-loads the plugin from there.
+**UCloud** — clone into the persistent tree, then run setup:
 
-1. Clone the repository into the plugins folder:
+```sh
+cd /work/opencode/plugins
+git clone https://github.com/MikkelAlnor/opencode-session-start.git session-start
+. /work/setup.sh
+```
 
-   ```sh
-   cd /work/opencode/plugins
-   git clone https://github.com/MikkelAlnor/opencode-session-start.git session-start
-   ```
-
-2. Run the setup script:
-
-   ```sh
-   . /work/setup.sh
-   ```
-
-3. Restart the TUI.
-
-You only clone once. Later jobs copy the folder automatically.
-
-Do not use this route and `opencode plugin add` at the same time. If you do,
-the plugin loads two times. Pick one route. If you use the package route, add
-its entry to `/work/opencode/opencode.jsonc` and delete the local folder.
-
-### Anywhere else
-
-On a machine without the `/work` tree, install the package:
+**Any other machine** — install the package:
 
 ```sh
 opencode plugin add github:MikkelAlnor/opencode-session-start
 ```
 
-Then restart the TUI. The package goes to
-`~/.cache/opencode/npm/`. To remove it, run
-`opencode plugin remove github:MikkelAlnor/opencode-session-start`.
+Restart the TUI. The plugin runs at TUI start, not at server start.
 
-If `/work/opencode` exists, the plugin copies itself to
-`/work/opencode/plugins/session-start` on the first load. Later jobs then run
-that local copy, and `$HOME` can be wiped. The copy is made once. It does not
-follow package updates; reinstall the folder to update it.
-
-Do not run both installs at the same time in one job. Pick one.
+> Use **one** route only. A local folder plus a `plugins` entry loads the
+> plugin twice. See [INSTALL.md](INSTALL.md) for the agent-assisted install.
 
 ## Which prompt it sends
 
 The plugin sends one of three prompts:
 
-| Where you start | Prompt | What it asks |
+| Where you start | Prompt file | What it does |
 | --- | --- | --- |
-| `/work` | `src/session-start.txt` | Finds `/work/opencode/StatusInfo` or lists the folders in `/work`, then asks which project to work on. |
+| `/work` | `src/session-start.txt` | Finds `StatusInfo`, lists the projects, and asks which one to work on. |
 | Other folders | `src/session-start.generic.txt` | Reads `AGENTS.md` and the status file. |
-| Custom file | `~/.config/opencode/session-start.prompt.txt` | Your own text. It replaces both prompts above. |
+| Custom file | `~/.config/opencode/session-start.prompt.txt` | Your own text. Replaces both prompts above. |
 
 ### Use your own prompt
 
-1. Write the text to `/work/opencode/session-start.prompt.txt`.
-2. Run `. /work/setup.sh`.
-3. Restart the TUI.
+```sh
+# 1. Write the text (keep it in /work: $HOME is wiped between jobs)
+$EDITOR /work/opencode/session-start.prompt.txt
 
-Keep the file in `/work`. `$HOME` is wiped between jobs, so a file in
-`~/.config/opencode` is lost.
+# 2. Copy into place, then restart the TUI
+. /work/setup.sh
+```
 
-An agent can do these steps for you. See [INSTALL.md](INSTALL.md).
+## How it works
+
+1. The TUI opens. The plugin waits for a directory.
+2. It picks a prompt file: custom, then `/work`, then generic.
+3. It creates one session and sends the prompt.
+4. A memory flag stops a plugin reload from sending it twice.
+
+No build step, no `npm install`. OpenCode provides `@opencode/plugin` at
+runtime.
 
 ## When the plugin does nothing
 
-The plugin stays quiet in four cases:
+That is on purpose. It stays quiet when:
 
-- You start the TUI with `-c`, `--continue`, `-s`, `--session`, or `--prompt`.
-  You already chose a session.
+- You start with `-c`, `--continue`, `-s`, `--session`, or `--prompt` — you
+  already chose a session.
 - The TUI opens on a session.
-- The plugin already sent the prompt in this TUI process.
+- The prompt was already sent in this TUI process.
 - The prompt file is empty.
 
-If a step fails, the plugin writes the error to the TUI console. The TUI keeps
-working.
+Errors go to the TUI console. The TUI keeps working.
 
 ## Check the install
 
-1. Run `opencode plugin list`. It must show one `session-start` entry. On
-   UCloud the source is `local`; for the package install it is the package
-   name.
-2. Start a new TUI. The first message must be the chosen prompt.
+```sh
+opencode plugin list     # must show one session-start entry
+```
 
-If the plugin is not active, read the error in the TUI console. Look for a
-second copy: one in `~/.config/opencode/plugins/` and one in `plugins` in
-`opencode.jsonc`.
+Then start a new TUI. The first message must be the chosen prompt.
 
-## Uninstall
-
-1. Remove `/work/opencode/plugins/session-start`.
-2. Remove `/work/opencode/session-start.prompt.txt` if you made one.
-3. Run `. /work/setup.sh` and restart the TUI.
+If nothing happens, look for a second copy: a folder in
+`~/.config/opencode/plugins/` **and** an entry in `plugins` in
+`opencode.jsonc`. Remove one.
 
 ## Development
 
-The tests check the `/work` path rule and the copy into `/work/opencode`:
-
 ```sh
-node src/prompt-file.test.mjs
-node src/persist.test.mjs
+node src/prompt-file.test.mjs   # the /work path rule
+node src/persist.test.mjs      # the copy into /work/opencode
 ```
-
-The plugin uses `@opencode/plugin`, which OpenCode provides at runtime. There
-is no build step and no `npm install`.
 
 ## License
 
-MIT.
+MIT. See [LICENSE](LICENSE).
