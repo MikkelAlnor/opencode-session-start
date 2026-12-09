@@ -1,6 +1,7 @@
 # opencode-session-start
 
-An OpenCode TUI plugin. It fills the empty input box when a session starts.
+An OpenCode V2 TUI plugin. It fills the empty input box when a session
+starts.
 
 When the terminal UI opens, the plugin creates one session and sends one
 prompt. The prompt asks for the project status. You then continue where you
@@ -31,7 +32,7 @@ loads the plugin from there.
 
 Do not run `opencode plugin add`. Do not add an entry to the `plugins` array in
 `opencode.jsonc`. A copy in `plugins/` plus an entry gives `Duplicate plugin
-ID`. The plugin needs no network access and no config entry.
+ID`. After the clone, the plugin needs no network access and no config entry.
 
 ### Anywhere else
 
@@ -83,8 +84,9 @@ working.
 
 ## Check the install
 
-1. Run `opencode plugin list`. It must show one `session-start` entry with
-   source `local`.
+1. Run `opencode plugin list`. It must show one `session-start` entry. On
+   UCloud the source is `local`; for the package install it is the package
+   name.
 2. Start a new TUI. The first message must be the chosen prompt.
 
 If the plugin is not active, read the error in the TUI console. Look for a

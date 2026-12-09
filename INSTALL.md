@@ -17,10 +17,17 @@ Wait for the answer. Do not continue until the user chooses.
 
 ## 2. Check that the plugin is in the persistent tree
 
-The plugin must be at `/work/opencode/plugins/session-start`. This repository
-is that folder. Do not run `opencode plugin add`. Do not add an entry to the
-`plugins` array in `opencode.jsonc`: the folder is copied to
-`~/.config/opencode/plugins/` and loaded from there automatically.
+The plugin must be at `/work/opencode/plugins/session-start`. If the folder is
+missing, clone it:
+
+```sh
+cd /work/opencode/plugins
+git clone https://github.com/MikkelAlnor/opencode-session-start.git session-start
+```
+
+Do not run `opencode plugin add`. Do not add an entry to the `plugins` array in
+`opencode.jsonc`: the folder is copied to `~/.config/opencode/plugins/` and
+loaded from there automatically.
 
 ## 3. Save the answer
 
@@ -43,7 +50,7 @@ prompt again in the same TUI process.
 
 1. Run `. /work/setup.sh`, then check that
    `~/.config/opencode/plugins/session-start/src/tui.ts` exists.
-2. Open `/api/plugin`. It must show one entry with state `active`.
+2. Run `opencode plugin list`. It must show one `session-start` entry.
 3. Start a new TUI. The first message must be the chosen prompt.
 
 If the plugin is not active, read the error in the TUI console. Check for a
