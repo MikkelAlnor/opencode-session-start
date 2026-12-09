@@ -6,13 +6,21 @@ When the terminal UI opens, the plugin creates one session and sends one
 prompt. The prompt asks for the project status. You then continue where you
 stopped, not from a blank screen.
 
-## Install on UCloud
+## Install
+
+### On UCloud
 
 The plugin is a folder in your persistent `/work/opencode` tree. `setup.sh`
 copies that tree into `~/.config/opencode` at the start of every job. OpenCode
 loads the plugin from there.
 
-1. Keep the plugin at `/work/opencode/plugins/session-start`.
+1. Clone the repository into the plugins folder:
+
+   ```sh
+   cd /work/opencode/plugins
+   git clone https://github.com/MikkelAlnor/opencode-session-start.git session-start
+   ```
+
 2. Run the setup script:
 
    ```sh
@@ -24,6 +32,20 @@ loads the plugin from there.
 Do not run `opencode plugin add`. Do not add an entry to the `plugins` array in
 `opencode.jsonc`. A copy in `plugins/` plus an entry gives `Duplicate plugin
 ID`. The plugin needs no network access and no config entry.
+
+### Anywhere else
+
+On a machine without the `/work` tree, install the package:
+
+```sh
+opencode plugin add github:MikkelAlnor/opencode-session-start
+```
+
+Then restart the TUI. The package goes to
+`~/.cache/opencode/npm/`. To remove it, run
+`opencode plugin remove github:MikkelAlnor/opencode-session-start`.
+
+Do not use both installs on one machine. Pick one.
 
 ## Which prompt it sends
 
