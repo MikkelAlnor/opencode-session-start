@@ -1,109 +1,91 @@
 # opencode-session-start
 
-A TUI plugin for [OpenCode](https://opencode.ai) V2. When a terminal UI opens,
-the plugin creates a session and sends a starting prompt. The first message is
-then a request for the project status, not an empty box.
+An OpenCode TUI plugin. It fills the empty input box when a session starts.
 
-## Install
+When the terminal UI opens, the plugin creates one session and sends one
+prompt. The prompt asks for the project status. You then continue where you
+stopped, not from a blank screen.
 
-The quick install uses the standard prompt and needs no config:
+## Install on UCloud
 
-```sh
-opencode plugin add github:MikkelAlnor/opencode-session-start
-```
+The plugin is a folder in your persistent `/work/opencode` tree. `setup.sh`
+copies that tree into `~/.config/opencode` at the start of every job. OpenCode
+loads the plugin from there.
 
-`opencode plugin add` writes the entry to your global
-`~/.config/opencode/opencode.jsonc` and caches the package under
-`~/.cache/opencode/npm/`. There is no build step and no `npm install` step.
-`@opencode/plugin` is resolved by OpenCode at runtime.
+1. Keep the plugin at `/work/opencode/plugins/session-start`.
+2. Run the setup script:
 
-Open a TUI afterwards. The plugin runs at TUI start, not at server start.
+   ```sh
+   . /work/setup.sh
+   ```
 
-### Choose the prompt
+3. Restart the TUI.
 
-The plugin ships two prompts:
+Do not run `opencode plugin add`. Do not add an entry to the `plugins` array in
+`opencode.jsonc`. A copy in `plugins/` plus an entry gives `Duplicate plugin
+ID`. The plugin needs no network access and no config entry.
 
-| Directory | Prompt | What it sends |
+## Which prompt it sends
+
+The plugin sends one of three prompts:
+
+| Where you start | Prompt | What it asks |
 | --- | --- | --- |
-| `/work` | `src/session-start.txt` | Lists the projects and asks which one to work on. |
-| Other | `src/session-start.generic.txt` | Reads `AGENTS.md` and the status file. |
+| `/work` | `src/session-start.txt` | Finds `/work/opencode/StatusInfo` or lists the folders in `/work`, then asks which project to work on. |
+| Other folders | `src/session-start.generic.txt` | Reads `AGENTS.md` and the status file. |
+| Custom file | `~/.config/opencode/session-start.prompt.txt` | Your own text. It replaces both prompts above. |
 
-To use your own prompt, follow [INSTALL.md](INSTALL.md). Your agent asks one
-question: standard prompt, or paste your own. It then writes the answer to the
-plugin config.
+### Use your own prompt
 
-## What it does
+1. Write the text to `/work/opencode/session-start.prompt.txt`.
+2. Run `. /work/setup.sh`.
+3. Restart the TUI.
 
-When the terminal UI opens, the plugin starts a session for you. It sends one
-prompt, then it stops. It does not run again in the same TUI process.
+Keep the file in `/work`. `$HOME` is wiped between jobs, so a file in
+`~/.config/opencode` is lost.
 
-### Step by step
+An agent can do these steps for you. See [INSTALL.md](INSTALL.md).
 
-1. **It checks the command line.** If you start the TUI with `-c`,
-   `--continue`, `-s`, `--session`, or `--prompt`, you already chose a
-   session. The plugin does nothing.
-2. **It checks the route.** If the TUI opens on a session, the plugin does
-   nothing.
-3. **It picks the prompt.** It reads the prompt file that fits the current
-   directory. See the next section.
-4. **It creates a session** in the current directory.
-5. **It opens the session** in the TUI and sends the prompt.
-6. **It stays quiet.** A plugin reload does not send the prompt again.
+## When the plugin does nothing
 
-If a step fails, the plugin writes the error to the console. It leaves the TUI
-as it was.
+The plugin stays quiet in four cases:
 
-### Which prompt it sends
+- You start the TUI with `-c`, `--continue`, `-s`, `--session`, or `--prompt`.
+  You already chose a session.
+- The TUI opens on a session.
+- The plugin already sent the prompt in this TUI process.
+- The prompt file is empty.
 
-- **In the `/work` directory:** the personal prompt in
-  `src/session-start.txt`. It lists the projects in
-  `/work/opencode/StatusInfo/`, asks which project to work on, then reports
-  the project status.
-- **In any other directory:** the generic prompt in
-  `src/session-start.generic.txt`. It reads `AGENTS.md` and any status file
-  that it finds.
-- **With the `promptFile` option:** your own file. It replaces both bundled
-  prompts.
+If a step fails, the plugin writes the error to the TUI console. The TUI keeps
+working.
 
-The plugin reads files and calls the OpenCode client. It writes nothing
-outside the OpenCode cache. It adds no model, tool, or permission. A clean
-install works with no config.
+## Check the install
 
-## Configure
+1. Run `opencode plugin list`. It must show one `session-start` entry with
+   source `local`.
+2. Start a new TUI. The first message must be the chosen prompt.
 
-Add options to the plugin entry in `opencode.jsonc`:
-
-```jsonc
-{
-  "plugins": [
-    {
-      "package": "github:MikkelAlnor/opencode-session-start",
-      "options": {
-        "promptFile": "~/prompts/session-start.txt"
-      }
-    }
-  ]
-}
-```
-
-| Option | Type | Default | Meaning |
-| --- | --- | --- | --- |
-| `promptFile` | string | none | Prompt file to send. Absolute, or `~/` for the home directory. Replaces the bundled prompts. |
-
-The bundled prompt is read at TUI start. Edit a copy and point `promptFile` at
-it. Do not edit the file in the cache; an update overwrites it.
-
-## One thing to know
-
-The plugin opens a session every time a TUI starts in a directory. It does not
-ask first. To turn it off, remove the plugin entry or run
-`opencode plugin remove github:MikkelAlnor/opencode-session-start`.
+If the plugin is not active, read the error in the TUI console. Look for a
+second copy: one in `~/.config/opencode/plugins/` and one in `plugins` in
+`opencode.jsonc`.
 
 ## Uninstall
 
+1. Remove `/work/opencode/plugins/session-start`.
+2. Remove `/work/opencode/session-start.prompt.txt` if you made one.
+3. Run `. /work/setup.sh` and restart the TUI.
+
+## Development
+
+The prompt choice lives in `src/prompt-file.js`. Its test checks the `/work`
+path rule:
+
 ```sh
-opencode plugin remove github:MikkelAlnor/opencode-session-start
+node src/prompt-file.test.mjs
 ```
+
+The plugin uses `@opencode/plugin`, which OpenCode provides at runtime. There
+is no build step and no `npm install`.
 
 ## License
 

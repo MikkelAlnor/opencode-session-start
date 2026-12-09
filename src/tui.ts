@@ -1,23 +1,9 @@
-import { existsSync, readFileSync } from "node:fs"
-import { homedir } from "node:os"
-import { join } from "node:path"
+import { readFileSync } from "node:fs"
 import { Plugin } from "@opencode/plugin/tui"
-
-// Prompts ship beside the plugin, so the package can be moved as a unit.
-const WORK_PROMPT = new URL("./session-start.txt", import.meta.url)
-const GENERIC_PROMPT = new URL("./session-start.generic.txt", import.meta.url)
-
-// The /work prompt names these paths. Other directories get the generic prompt.
-const WORK_ROOT = "/work"
-const WORK_STATUS = "/work/opencode/StatusInfo"
+import { pickPromptFile } from "./prompt-file.js"
 
 // Flags that mean the user picked a session (or a prompt) on the command line.
 const CONTINUE_FLAGS = new Set(["-c", "--continue", "-s", "--session", "--prompt"])
-
-type Options = {
-  /** Path to a prompt file. Absolute, or `~/` for the home directory. */
-  promptFile?: string
-}
 
 export default Plugin.define({
   id: "opencode.session-start.tui",
@@ -35,10 +21,8 @@ export default Plugin.define({
     if (!location?.directory) return
     if (ctx.ui.router.current()?.type === "session") return
 
-    const options = (ctx.options ?? {}) as Options
-
     try {
-      const text = readPrompt(location.directory, options)
+      const text = readPrompt(location.directory)
       if (!text) return
       const session = await ctx.client.session.create({
         location: { directory: location.directory },
@@ -57,15 +41,6 @@ export default Plugin.define({
   },
 })
 
-function readPrompt(directory: string, options: Options): string {
-  const file = options.promptFile
-    ? expandHome(options.promptFile)
-    : directory.startsWith(WORK_ROOT) && existsSync(WORK_STATUS)
-      ? WORK_PROMPT
-      : GENERIC_PROMPT
-  return readFileSync(file, "utf8").trim()
-}
-
-function expandHome(path: string): string {
-  return path.startsWith("~/") ? join(homedir(), path.slice(2)) : path
+function readPrompt(directory: string): string {
+  return readFileSync(pickPromptFile(directory), "utf8").trim()
 }
