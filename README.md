@@ -48,7 +48,12 @@ Then restart the TUI. The package goes to
 `~/.cache/opencode/npm/`. To remove it, run
 `opencode plugin remove github:MikkelAlnor/opencode-session-start`.
 
-Do not use both installs on one machine. Pick one.
+If `/work/opencode` exists, the plugin copies itself to
+`/work/opencode/plugins/session-start` on the first load. Later jobs then run
+that local copy, and `$HOME` can be wiped. The copy is made once. It does not
+follow package updates; reinstall the folder to update it.
+
+Do not run both installs at the same time in one job. Pick one.
 
 ## Which prompt it sends
 
