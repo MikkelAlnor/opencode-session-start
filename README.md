@@ -32,9 +32,9 @@ loads the plugin from there.
 
 You only clone once. Later jobs copy the folder automatically.
 
-Do not run `opencode plugin add`. Do not add an entry to the `plugins` array in
-`opencode.jsonc`. A copy in `plugins/` plus an entry gives `Duplicate plugin
-ID`. After the clone, the plugin needs no network access and no config entry.
+Do not use this route and `opencode plugin add` at the same time. If you do,
+the plugin loads two times. Pick one route. If you use the package route, add
+its entry to `/work/opencode/opencode.jsonc` and delete the local folder.
 
 ### Anywhere else
 

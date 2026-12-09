@@ -15,19 +15,32 @@ Give these two options:
 
 Wait for the answer. Do not continue until the user chooses.
 
-## 2. Check that the plugin is in the persistent tree
+## 2. Put the plugin in place
 
-The plugin must be at `/work/opencode/plugins/session-start`. If the folder is
-missing, clone it:
+There are two ways. Use one of them, not both. If you use both, the plugin
+loads two times and can send the prompt two times.
+
+**Way A — local folder (default on UCloud).** The plugin must be at
+`/work/opencode/plugins/session-start`. If the folder is missing, clone it:
 
 ```sh
 cd /work/opencode/plugins
 git clone https://github.com/MikkelAlnor/opencode-session-start.git session-start
 ```
 
-Do not run `opencode plugin add`. Do not add an entry to the `plugins` array in
-`opencode.jsonc`: the folder is copied to `~/.config/opencode/plugins/` and
-loaded from there automatically.
+`setup.sh` copies the folder to `~/.config/opencode/plugins/`. Do not add the
+plugin to the `plugins` array.
+
+**Way B — package.** Run:
+
+```sh
+opencode plugin add github:MikkelAlnor/opencode-session-start
+```
+
+The command adds the name to the `plugins` array in
+`~/.config/opencode/opencode.jsonc`. `$HOME` is wiped between jobs. Copy the
+entry to `/work/opencode/opencode.jsonc`, so the next job keeps it. Then
+delete `/work/opencode/plugins/session-start` if the folder exists.
 
 ## 3. Save the answer
 
@@ -48,10 +61,12 @@ prompt again in the same TUI process.
 
 ## Check the install
 
-1. Run `. /work/setup.sh`, then check that
-   `~/.config/opencode/plugins/session-start/src/tui.ts` exists.
+1. Run `. /work/setup.sh`, then check the install:
+   - Way A: `~/.config/opencode/plugins/session-start/src/tui.ts` exists.
+   - Way B: `/work/opencode/opencode.jsonc` lists
+     `github:MikkelAlnor/opencode-session-start` in `plugins`.
 2. Run `opencode plugin list`. It must show one `session-start` entry.
 3. Start a new TUI. The first message must be the chosen prompt.
 
 If the plugin is not active, read the error in the TUI console. Check for a
-second copy of the plugin in the `plugins` array of `opencode.jsonc`.
+second copy: a local folder plus a `plugins` entry.
