@@ -30,6 +30,8 @@ loads the plugin from there.
 
 3. Restart the TUI.
 
+You only clone once. Later jobs copy the folder automatically.
+
 Do not run `opencode plugin add`. Do not add an entry to the `plugins` array in
 `opencode.jsonc`. A copy in `plugins/` plus an entry gives `Duplicate plugin
 ID`. After the clone, the plugin needs no network access and no config entry.
