@@ -108,11 +108,11 @@ second copy: one in `~/.config/opencode/plugins/` and one in `plugins` in
 
 ## Development
 
-The prompt choice lives in `src/prompt-file.js`. Its test checks the `/work`
-path rule:
+The tests check the `/work` path rule and the copy into `/work/opencode`:
 
 ```sh
 node src/prompt-file.test.mjs
+node src/persist.test.mjs
 ```
 
 The plugin uses `@opencode/plugin`, which OpenCode provides at runtime. There
